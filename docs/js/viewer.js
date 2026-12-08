@@ -95,6 +95,8 @@ function loadAsset(path){
 export async function loadCloud(path){
   if(!ready)throw new Error('viewer not ready');
   const object=await loadAsset(path);
+  const ext=path.split(/[?#]/)[0].split('.').pop().toLowerCase();
+  if(ext==='ply')object.rotation.x=Math.PI;
   const positions=samplePositions(object);
   if(!positions.length){clearObject(object);throw new Error('empty geometry');}
   const b=bounds(positions);

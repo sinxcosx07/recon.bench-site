@@ -83,6 +83,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   renderMethodList();renderGallery();setDatasetButtons();setupMenu();
   const reset=document.getElementById('reset-view');
   reset.addEventListener('click',()=>resetCamera());
-  try{initViewer('viewer-canvas-container');viewerReady=true;}catch(error){document.getElementById('viewer-fallback').classList.add('visible');}
+  try{initViewer('viewer-canvas-container');viewerReady=true;document.getElementById('viewer-fallback').classList.remove('visible');}catch(error){document.getElementById('viewer-fallback').classList.add('visible');}
   refresh();
 });
