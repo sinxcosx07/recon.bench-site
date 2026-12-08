@@ -1,143 +1,99 @@
-import { initViewer, loadCloud, resetCamera } from './viewer.js';
-
-const DATASETS = [
-  {slug:'video',name:'Video sequence'},
-  {slug:'MipNerf',name:'Mip-NeRF scene'},
-  {slug:'Temples',name:'Temple scene'}
-];
+const DATASETS = ['video', 'MipNerf', 'Temples'];
 const METHODS = [
-  {slug:'sp_sg',name:'SuperPoint + SuperGlue',kind:'PLY'},
-  {slug:'disk',name:'DISK',kind:'PLY'},
-  {slug:'loftr',name:'LoFTR',kind:'PLY'},
-  {slug:'aliked',name:'ALIKED',kind:'PLY'},
-  {slug:'mast3r',name:'MASt3R',kind:'PLY'},
-  {slug:'vggt',name:'VGGT',kind:'GLB'}
+  { slug: 'sp_sg', name: 'SuperPoint + SuperGlue', kind: 'PLY' },
+  { slug: 'disk', name: 'DISK', kind: 'PLY' },
+  { slug: 'loftr', name: 'LoFTR', kind: 'PLY' },
+  { slug: 'aliked', name: 'ALIKED', kind: 'PLY' },
+  { slug: 'mast3r', name: 'MASt3R', kind: 'PLY' },
+  { slug: 'vggt', name: 'VGGT', kind: 'GLB' }
 ];
-const state = {dataset:'video',method:'mast3r'};
+const state = { dataset: 'video', method: 'mast3r' };
+let viewer = null;
 let viewerReady = false;
+let started = false;
+let requestId = 0;
 
-const cloudPath = (dataset, method) => {
-  const selected = METHODS.find(item => item.slug === method);
-  const extension = selected?.kind === 'GLB' ? 'glb' : 'ply';
-  return \`assets/pointclouds/\${dataset}/\${method}.\${extension}\`;
-};
+const $ = id => document.getElementById(id);
+const methodOf = slug => METHODS.find(m => m.slug === slug);
+const cloudPath = (dataset, slug) =>
+  'assets/pointclouds/' + dataset + '/' + slug + (methodOf(slug).kind === 'GLB' ? '.glb' : '.ply');
 
-function renderMethodList() {
-  const host = document.getElementById('method-list');
-  if (!host) return;
-  host.innerHTML = METHODS.map(method => \`
-    <button class="method-option \${method.slug === state.method ? 'active' : ''}"
-            data-method="\${method.slug}" type="button">
-      <span>\${method.name}</span><small>\${method.kind}</small>
-    </button>\`).join('');
-  host.querySelectorAll('[data-method]').forEach(button => {
-    button.addEventListener('click', () => selectMethod(button.dataset.method));
-  });
+function renderMethods() {
+  const host = $('method-list');
+  host.innerHTML = METHODS.map(m =>
+    '<button class="method-option' + (m.slug === state.method ? ' active' : '') +
+    '" data-method="' + m.slug + '" type="button"><span>' + m.name + '</span><small>' + m.kind + '</small></button>'
+  ).join('');
+  host.querySelectorAll('[data-method]').forEach(b =>
+    b.addEventListener('click', () => select('method', b.dataset.method)));
 }
 
-function setDatasetButtons() {
-  document.querySelectorAll('.dataset-button').forEach(button => {
-    button.classList.toggle('active', button.dataset.dataset === state.dataset);
-  });
+function syncButtons() {
+  document.querySelectorAll('.dataset-button').forEach(b =>
+    b.classList.toggle('active', b.dataset.dataset === state.dataset));
+  document.querySelectorAll('.method-option').forEach(b =>
+    b.classList.toggle('active', b.dataset.method === state.method));
 }
 
-function setMethodButtons() {
-  document.querySelectorAll('.method-option').forEach(button => {
-    button.classList.toggle('active', button.dataset.method === state.method);
-  });
+function setStatus(message, status, failed) {
+  const overlay = $('viewer-overlay');
+  overlay.textContent = message;
+  overlay.style.display = message && !failed ? 'flex' : 'none';
+  $('viewer-fallback').classList.toggle('visible', !!failed);
+  $('viewer-status').textContent = status;
 }
 
 async function refresh() {
-  const overlay = document.getElementById('viewer-overlay');
-  const status = document.getElementById('viewer-status');
-  const title = document.getElementById('viewer-title');
-  const file = document.getElementById('viewer-file');
-  const fallback = document.getElementById('viewer-fallback');
-  if (!overlay || !status || !title || !file || !fallback) return;
-
-  const selectedMethod = METHODS.find(method => method.slug === state.method);
+  const id = ++requestId;
   const path = cloudPath(state.dataset, state.method);
-  title.textContent = \`\${state.dataset.toUpperCase()} / \${selectedMethod?.name ?? state.method}\`;
-  file.textContent = \`SAMPLE: \${path}\`;
-
-  if (!viewerReady) {
-    overlay.textContent = 'Interactive viewer unavailable — static page remains usable';
-    status.textContent = 'VIEWER UNAVAILABLE';
-    fallback.classList.add('visible');
-    return;
-  }
-
-  overlay.textContent = 'Loading sample geometry…';
-  overlay.style.display = 'flex';
-  fallback.classList.remove('visible');
-
+  $('viewer-title').textContent = state.dataset.toUpperCase() + ' / ' + methodOf(state.method).name;
+  $('viewer-file').textContent = 'SAMPLE: ' + path;
+  if (!viewerReady) return setStatus('', 'VIEWER UNAVAILABLE', true);
+  setStatus('Loading sample geometry…', 'LOADING', false);
   try {
-    await loadCloud(path);
-    overlay.textContent = '';
-    overlay.style.display = 'none';
-    status.textContent = 'SAMPLE ASSET / NOT GEOREFERENCED';
-  } catch {
-    overlay.textContent = 'Sample asset unavailable';
-    status.textContent = 'STATIC FALLBACK';
-    fallback.classList.add('visible');
+    const ok = await viewer.loadCloud(path);
+    if (id !== requestId || !ok) return;
+    setStatus('', 'SAMPLE ASSET / NOT GEOREFERENCED', false);
+  } catch (error) {
+    if (id !== requestId) return;
+    setStatus('', 'ASSET UNAVAILABLE', true);
   }
 }
 
-function selectDataset(slug) {
-  if (!DATASETS.some(dataset => dataset.slug === slug)) return;
-  state.dataset = slug;
-  setDatasetButtons();
-  renderMethodList();
+function select(kind, slug) {
+  if (kind === 'dataset') {
+    if (!DATASETS.includes(slug)) return;
+    state.dataset = slug;
+  } else {
+    if (!methodOf(slug)) return;
+    state.method = slug;
+  }
+  started = true;
+  syncButtons();
   refresh();
 }
 
-function selectMethod(slug) {
-  if (!METHODS.some(method => method.slug === slug)) return;
-  state.method = slug;
-  setMethodButtons();
-  refresh();
-}
-
-function setupMenu() {
-  const button = document.getElementById('menu-toggle');
-  const nav = document.querySelector('.nav-links');
-  if (!button || !nav) return;
-
-  button.addEventListener('click', () => {
-    const open = nav.classList.toggle('open');
-    button.setAttribute('aria-expanded', String(open));
-    button.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-  });
-
-  nav.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      nav.classList.remove('open');
-      button.setAttribute('aria-expanded', 'false');
-      button.setAttribute('aria-label', 'Open navigation');
-    });
-  });
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.dataset-button').forEach(button => {
-    button.addEventListener('click', () => selectDataset(button.dataset.dataset));
-  });
-
-  renderMethodList();
-  setDatasetButtons();
-  setupMenu();
-
-  const reset = document.getElementById('reset-view');
-  reset?.addEventListener('click', () => resetCamera());
+document.addEventListener('DOMContentLoaded', async () => {
+  document.querySelectorAll('.dataset-button').forEach(b =>
+    b.addEventListener('click', () => select('dataset', b.dataset.dataset)));
+  renderMethods();
+  $('reset-view').addEventListener('click', () => { if (viewerReady) viewer.resetCamera(); });
 
   try {
-    initViewer('viewer-canvas-container');
+    viewer = await import('./viewer.js');
+    viewer.initViewer('viewer-canvas-container');
     viewerReady = true;
-    document.getElementById('viewer-fallback')?.classList.remove('visible');
-  } catch {
+  } catch (error) {
     viewerReady = false;
-    document.getElementById('viewer-fallback')?.classList.add('visible');
   }
 
-  refresh();
+  const start = () => { if (!started) { started = true; refresh(); } };
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { observer.disconnect(); start(); }
+    }, { rootMargin: '200px' });
+    observer.observe($('viewer-canvas-container'));
+  } else {
+    start();
+  }
 });

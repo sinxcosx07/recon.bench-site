@@ -4,6 +4,7 @@ import {PLYLoader} from 'three/addons/loaders/PLYLoader.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 let scene,camera,renderer,controls,container,currentObject,ready=false,animationId;
+let loadToken=0;
 const MAX_SAMPLES=16000;
 const POINT_RATIO=.0016;
 const POINT_MIN=.0012;
@@ -94,7 +95,9 @@ function loadAsset(path){
 }
 export async function loadCloud(path){
   if(!ready)throw new Error('viewer not ready');
+  const token=++loadToken;
   const object=await loadAsset(path);
+  if(token!==loadToken){clearObject(object);return false;}
   const ext=path.split(/[?#]/)[0].split('.').pop().toLowerCase();
   if(ext==='ply')object.rotation.x=Math.PI;
   const positions=samplePositions(object);
@@ -103,6 +106,7 @@ export async function loadCloud(path){
   if(currentObject){scene.remove(currentObject);clearObject(currentObject);}
   stylePoints(object,b.radius);
   scene.add(object);currentObject=object;frame(b);
+  return true;
 }
 export function resetCamera(){
   if(!currentObject)return;

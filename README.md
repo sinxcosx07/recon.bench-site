@@ -12,13 +12,13 @@ Project URL: https://sinxcosx07.github.io/recon.bench-site/
 
 ## Site structure
 
-The page is intentionally limited to five top-level sections:
+A single static page, intentionally limited to five sections and styled after the light, academic project-page convention (centred title, link pills, labelled media row, compact sections):
 
-1. **Hero** — concise system proposition and current maturity.
-2. **Problem + product** — the single-pass operational constraint and VIRRS intent.
-3. **Input → outputs** — three compact panels for source video, 3D scene and DSM.
-4. **System + evaluator** — processing pipeline, sample 3D viewer and evaluation protocol.
-5. **Use + limits** — defence-relevant and dual-use applications alongside explicit failure conditions.
+1. **Hero** — concise system proposition, links and current maturity.
+2. **Problem and product** — the single-pass operational constraint and the VIRRS product intent.
+3. **Input → 3D → DSM** — three labelled panels: source video, 3D output, surface product.
+4. **Pipeline and evaluator** — five-stage processing path, interactive sample 3D viewer and the evaluation protocol.
+5. **Applications and failure cases** — defence-relevant and dual-use application classes alongside explicit failure conditions.
 
 ## Technical position
 
@@ -37,12 +37,14 @@ The site is static. It does not upload or process UAV data in the browser. Field
 
 ## Repository map
 
-- `docs/index.html` — five-section project narrative and sample viewer shell.
-- `docs/css/style.css` — responsive dark field-engineering design system.
-- `docs/js/main.js` — sample dataset / method selection and viewer states.
-- `docs/js/viewer.js` — Three.js PLY / GLB viewer.
-- `docs/assets/pointclouds/` — retained sample geometry.
-- `docs/assets/images/grid/` — retained method preview images (where present).
+- `docs/index.html` — the five-section page and viewer shell.
+- `docs/css/style.css` — responsive light theme.
+- `docs/js/main.js` — dataset / method selection, lazy viewer start and viewer states. The Three.js viewer is imported dynamically, so the page remains usable if the CDN is unreachable.
+- `docs/js/viewer.js` — Three.js PLY / GLB viewer (stale-load protection included).
+- `docs/assets/pointclouds/` — retained sample geometry (largest file ≈ 42 MB).
+- `docs/assets/images/grid/` — retained method preview images.
+
+Three.js 0.160.0 is loaded from unpkg via an import map; the viewer therefore needs internet access. Fonts load from Google Fonts with system fallbacks.
 
 ## Related work
 
