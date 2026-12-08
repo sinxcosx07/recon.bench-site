@@ -184,3 +184,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--sand);outline-offse
  .toolbar-tools button{font-size:7px}
  .dataset-button small{display:none}
 }
+
+.research-cues{margin:12px 0 0;padding:11px 0;border-bottom:1px solid var(--line);font-size:9px;line-height:1.75;color:var(--dim)}
+.research-cues>span{font:7px var(--mono);letter-spacing:.12em;color:var(--olive);margin-right:10px}
+.research-cues a{color:var(--sand);border-bottom:1px solid rgba(214,196,154,.28)}
+.research-cues a:hover{border-color:var(--sand)}
+@media(max-width:700px){.research-cues>span{display:block;margin:0 0 5px}}
