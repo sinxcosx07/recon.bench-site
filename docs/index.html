@@ -28,8 +28,7 @@
     <a href="#inspect">3D Viewer</a>
   </nav>
   <p class="lead">The system reconstructs <strong>terrain and structures from one continuous UAV pass</strong> and states <strong>how far each output can be trusted</strong>: coverage, uncertainty and reference error, with absolute position and surface shape reported separately.</p>
-  <p class="note"><strong>Status.</strong> Research prototype. The three media panels are placeholders; the separate interactive 3D viewer uses samples from earlier reconstruction experiments, not georeferenced field output. No DRDO / NTRO affiliation or endorsement is implied.</p>
-</header>
+  </header>
 
 <section id="problem">
   <h2>Problem and Product</h2>
@@ -87,11 +86,7 @@
     <li><b>Optimise payload</b>Voxel downsampling and octree LOD cut storage and transfer; they do not reduce neural inference VRAM.</li>
     <li><b>Validate &amp; export</b>Checkpoint error, coverage and surface quality; DSM where supported; provenance metadata.</li>
   </ol>
-  <p class="cues"><span>Related research, not yet integrated:</span>
-    <a href="https://www.cs.cmu.edu/~satya/docdir/mobisys26-final228.pdf" target="_blank" rel="noopener">SwiftMap</a> (SLAM-guided keyframe selection; its iterative flight loop is not adopted),
-    <a href="https://arxiv.org/abs/2608.28288" target="_blank" rel="noopener">GeoFF3D</a> (coordinate anchoring, chunk aggregation),
-    <a href="https://openaccess.thecvf.com/content/CVPR2026W/ECV/papers/Reichardt_PointTransformerX_Portable_and_Efficient_3D_Point_Cloud_Processing_without_Sparse_CVPRW_2026_paper.pdf" target="_blank" rel="noopener">PointTransformerX</a> (downstream point-cloud perception, not reconstruction).</p>
-
+ 
   <h3 id="inspect" class="sect">Evaluator: inspect sample geometry</h3>
   <p class="sub left">Rotate, pan and zoom. The samples come from earlier multi-method experiments and demonstrate the inspection workflow only; scale, coordinates and survey accuracy are not established. Samples load when this block scrolls into view (up to about 40 MB).</p>
   <div class="viewer">
@@ -127,7 +122,7 @@
 </section>
 
 <section id="use">
-  <h2>Applications and Failure Cases</h2>
+  <h2>Applications</h2>
   <p class="sub">Pathways for defence R&amp;D and dual-use work. These are application classes, not deployments or endorsements. Design target: offline, air-gapped post-flight analysis.</p>
   <div class="grid2">
     <article class="card"><span class="k">Terrain</span><b>Mobility and line-of-sight analysis</b>DSM-derived slope, aspect, viewshed and obstacle height for route, observation-post and approach studies in high-altitude and border terrain. Void masks keep unobserved ground out of the analysis.</article>
@@ -149,7 +144,7 @@
 
 </main>
 <footer>
-  <p>Independent engineering prototype · Public demonstration material only.</p>
+
   <p><a href="https://github.com/sinxcosx07/3D-reconstruction" target="_blank" rel="noopener">Reconstruction</a> · <a href="https://github.com/sinxcosx07/single-pass-obs" target="_blank" rel="noopener">Observability</a> · <a href="#top">Top ↑</a></p>
 </footer>
 
