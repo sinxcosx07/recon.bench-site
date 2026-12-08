@@ -1,218 +1,289 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Multi-Method 3D Reconstruction Benchmark</title>
-<meta name="description" content="A comparative study of sparse and dense 3D reconstruction pipelines — COLMAP SfM, SP+SG, DISK, LoFTR, LightGlue, GLOMAP, MASt3R and VGGT — evaluated with hloc.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101713">
+  <meta name="description" content="Single-pass UAV mapping research: inspect 3D reconstruction outputs, evaluate observability, and explore applications in disaster response and infrastructure assessment.">
+  <title>Recon Bench — Single-Pass UAV Mapping</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Recon Bench home">
+        <span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3 32 11v14L18 33 4 25V11z"/><path d="m4 11 14 8 14-8M18 19v14M11 7l14 14M25 7 11 29"/></svg></span>
+        <span>RECON<span class="brand-light">/BENCH</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#capability">Capability</a>
+        <a href="#inspect">Inspect</a>
+        <a href="#evaluation">Evaluation</a>
+        <a href="#applications">Applications</a>
+        <a href="#roadmap">Roadmap</a>
+      </nav>
+      <a class="nav-cta" href="https://github.com/sinxcosx07" target="_blank" rel="noopener">Project repositories <span>↗</span></a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    </header>
 
-<nav class="navbar">
-  <a href="#top" class="nav-brand">recon<span>.bench</span></a>
-  <div class="nav-links">
-    <a href="#abstract">Abstract</a>
-    <a href="#method">Method</a>
-    <a href="#comparison">Comparison</a>
-    <a href="#status">Status</a>
-    <a href="#future">Future</a>
+    <main id="top">
+      <section class="hero">
+        <div class="hero-grid" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="signal"></span> FIELD MAPPING / RESEARCH PROTOTYPE</div>
+          <h1>One flight.<br><em>A measurable</em><br>view of the scene.</h1>
+          <p class="hero-lead">Exploring how a single UAV video pass, paired with available flight telemetry, can become an inspectable 3D scene for mapping, assessment and response planning.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#inspect">Explore reconstruction outputs <span>↘</span></a>
+            <a class="button button-quiet" href="#capability">Understand the system <span>↘</span></a>
+          </div>
+          <div class="hero-note"><span class="note-line"></span><span>Independent engineering project · Public demonstration material only</span></div>
+        </div>
+        <div class="hero-visual" aria-label="Illustrative terrain contour graphic">
+          <div class="visual-top"><span>FLIGHT ENVELOPE / CONCEPT</span><span class="live-dot">●</span></div>
+          <svg class="terrain-svg" viewBox="0 0 660 510" role="img" aria-label="Abstract terrain contours with a single UAV flight path">
+            <defs>
+              <linearGradient id="terrainFade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c6b985" stop-opacity=".25"/><stop offset="1" stop-color="#7e9676" stop-opacity=".02"/></linearGradient>
+              <pattern id="microgrid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#a6b29a" stroke-opacity=".14" stroke-width=".7"/></pattern>
+            </defs>
+            <rect width="660" height="510" fill="url(#microgrid)"/>
+            <g fill="url(#terrainFade)" stroke="#a9b68b" stroke-opacity=".58" stroke-width="1.1">
+              <path d="M-30 390Q52 310 125 350T260 314T410 342T690 270L690 530H-30Z"/>
+              <path d="M-20 365Q50 280 136 322T266 287T420 316T680 240"/>
+              <path d="M-20 330Q48 245 142 287T278 254T430 284T680 207"/>
+              <path d="M-20 294Q58 210 150 253T290 222T445 252T680 176"/>
+              <path d="M-20 258Q68 175 166 220T302 188T458 218T680 145"/>
+              <path d="M-20 220Q75 138 180 184T316 154T472 184T680 112"/>
+              <path d="M-20 183Q82 99 192 147T330 118T490 150T680 80"/>
+              <path d="M-20 145Q93 65 207 111T347 83T510 116T680 48"/>
+            </g>
+            <g stroke="#e3bd70" stroke-width="1.4" fill="none" stroke-dasharray="5 7"><path d="M76 415C155 345 196 298 275 260S435 198 565 92"/></g>
+            <g fill="#e3bd70"><circle cx="76" cy="415" r="4"/><circle cx="565" cy="92" r="4"/></g>
+            <g transform="translate(275 260)" stroke="#f1dba6" fill="none" stroke-width="1.5"><circle r="20" stroke-opacity=".65"/><circle r="5" fill="#e3bd70"/><path d="M-29 0h58M0-29v58M-17-17l34 34M17-17-17 17"/></g>
+            <g fill="#d5ddcb" font-family="DM Mono,monospace" font-size="10" letter-spacing="1"><text x="36" y="445">PASS START</text><text x="500" y="69">PASS END</text><text x="302" y="246">CAMERA TRACK</text></g>
+            <g stroke="#d5ddcb" stroke-opacity=".55" fill="none"><path d="M520 350h70M555 315v70"/><circle cx="555" cy="350" r="23" stroke-dasharray="3 4"/></g>
+            <g fill="#d5ddcb" font-family="DM Mono,monospace" font-size="9"><text x="520" y="392">LOCAL GRID / ILLUSTRATIVE</text></g>
+          </svg>
+          <div class="visual-bottom"><span>01 / GEOMETRY</span><span>02 / OBSERVABILITY</span><span>03 / SURFACE QA</span></div>
+        </div>
+        <div class="hero-foot"><span>FROM VIDEO TO SPATIAL EVIDENCE</span><span>SCROLL TO EXPLORE ↓</span></div>
+      </section>
+
+      <section class="truth-strip" aria-label="Project status">
+        <div><span class="strip-label">PROJECT STATE</span><strong><i class="status-dot amber"></i> Prototype + research integration</strong></div>
+        <div><span class="strip-label">PRIMARY QUESTION</span><strong>What can one flight reliably observe?</strong></div>
+        <div><span class="strip-label">PROCESSING MODE</span><strong>Post-flight evaluation first</strong></div>
+        <div><span class="strip-label">AFFILIATION</span><strong>Independent project</strong></div>
+      </section>
+
+      <section class="section intro-section" id="capability">
+        <div class="section-index">01 <span>/ THE PROBLEM</span></div>
+        <div class="section-main">
+          <div class="section-heading">
+            <p class="eyebrow">SITUATIONAL AWARENESS STARTS WITH GEOMETRY</p>
+            <h2>When a second pass<br>is not guaranteed.</h2>
+          </div>
+          <div class="intro-columns">
+            <p class="large-copy">After a flood, landslide or infrastructure incident, teams may have only a short window to observe a site. A single drone pass can provide useful visual coverage—but converting that video into a spatially reliable model is not automatic.</p>
+            <div class="body-copy">
+              <p>This project investigates the relationship between flight geometry, sensor information and the quality of reconstructed surfaces. The aim is a traceable mapping workflow that shows both what was reconstructed and where the evidence is weak or absent.</p>
+              <p>Single-pass capture is a constraint, not a guarantee of complete scene coverage. Occluded or unseen surfaces must remain visibly unknown rather than being presented as measured geometry.</p>
+            </div>
+          </div>
+          <div class="challenge-grid">
+            <article><span>01</span><h3>Limited viewpoints</h3><p>One trajectory may not provide enough parallax to recover every facade, roof edge or occluded surface.</p></article>
+            <article><span>02</span><h3>Uncertain sensors</h3><p>GNSS bias, clock offsets, calibration error and IMU noise can affect absolute placement.</p></article>
+            <article><span>03</span><h3>Uncontrolled scenes</h3><p>Motion blur, changing light, compression and moving objects complicate consistent reconstruction.</p></article>
+            <article><span>04</span><h3>Operational constraints</h3><p>Processing time, memory, offline availability and export compatibility matter beyond visual quality.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section pipeline-section">
+        <div class="section-index">02 <span>/ SYSTEM FLOW</span></div>
+        <div class="section-main">
+          <div class="section-heading split-heading"><div><p class="eyebrow">FROM CAPTURE TO INSPECTION</p><h2>A traceable processing path.</h2></div><p class="heading-aside">The stages below describe the intended system workflow. They are not a claim that every stage is currently integrated into one executable pipeline.</p></div>
+          <div class="pipeline">
+            <div class="pipeline-step"><span class="step-no">01</span><div class="step-icon">▣</div><h3>Capture ingest</h3><p>Video, timestamps, GPS and flight metadata; optional IMU and corrected positions.</p><small>INPUT + MANIFEST</small></div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipeline-step"><span class="step-no">02</span><div class="step-icon">⌁</div><h3>Frame & sensor checks</h3><p>Frame sampling, blur/quality triage, calibration and time-alignment checks.</p><small>PRE-PROCESSING</small></div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipeline-step"><span class="step-no">03</span><div class="step-icon">◈</div><h3>3D reconstruction</h3><p>Reconstruction using the selected visual geometry estimator and recorded configuration.</p><small>ESTIMATOR</small></div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipeline-step"><span class="step-no">04</span><div class="step-icon">⌖</div><h3>Spatial QA</h3><p>Coordinate checks, reference comparison, coverage and uncertainty reporting.</p><small>OBSERVABILITY</small></div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipeline-step"><span class="step-no">05</span><div class="step-icon">▤</div><h3>Review & export</h3><p>Inspect surfaces, measure with caveats and export traceable geospatial assets.</p><small>DELIVERY</small></div>
+          </div>
+          <div class="input-band">
+            <div><span class="mini-label">MANDATORY INPUTS</span><strong>UAV video · GPS positions · flight metadata</strong></div>
+            <div><span class="mini-label">OPTIONAL INPUTS</span><strong>IMU · barometer · intrinsics · RTK/PPK</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section inspect-section" id="inspect">
+        <div class="section-index">03 <span>/ INSPECT THE OUTPUTS</span></div>
+        <div class="section-main">
+          <div class="section-heading split-heading"><div><p class="eyebrow">RECONSTRUCTION LAB</p><h2>Look closely at the geometry.</h2></div><p class="heading-aside">These are retained reconstruction artifacts from the earlier multi-method research benchmark. They demonstrate inspectable outputs—not yet validated georeferenced single-pass UAV deliverables.</p></div>
+          <div class="viewer-layout">
+            <aside class="viewer-sidebar">
+              <div class="viewer-label">SELECT A DATASET</div>
+              <div class="dataset-select" id="dataset-select" role="group" aria-label="Select reconstruction dataset">
+                <button class="dataset-button active" data-dataset="video"><span class="dataset-number">A</span><span><strong>Video sequence</strong><small>Prior reconstruction experiment</small></span><span class="chevron">↗</span></button>
+                <button class="dataset-button" data-dataset="MipNerf"><span class="dataset-number">B</span><span><strong>Mip-NeRF scene</strong><small>Method comparison artifact</small></span><span class="chevron">↗</span></button>
+                <button class="dataset-button" data-dataset="Temples"><span class="dataset-number">C</span><span><strong>Temple scene</strong><small>Method comparison artifact</small></span><span class="chevron">↗</span></button>
+              </div>
+              <div class="viewer-divider"></div>
+              <div class="viewer-label">RECONSTRUCTION METHOD</div>
+              <div id="method-list" class="method-list"></div>
+              <div class="viewer-hint"><span>ⓘ</span><p>Rotate to inspect structure. These example point clouds should not be interpreted as surveyed or georeferenced products.</p></div>
+            </aside>
+            <div class="viewer-stage">
+              <div class="viewer-toolbar"><div><span class="viewer-live"></span><span id="viewer-title">VIDEO SEQUENCE / MASt3R</span></div><div class="toolbar-tools"><span>POINT CLOUD / MESH</span><button id="reset-view" type="button" title="Reset camera">↺ RESET</button></div></div>
+              <div id="viewer-canvas-container" class="viewer-canvas-container">
+                <div id="viewer-fallback" class="viewer-fallback"><div class="fallback-cross">＋</div><strong>3D preview unavailable</strong><p>WebGL may be disabled or unsupported. Use the static method previews below.</p></div>
+                <div id="viewer-overlay" class="viewer-overlay">Preparing scene…</div>
+              </div>
+              <div class="viewer-footer"><span id="viewer-file">ASSET: assets/pointclouds/video/mast3r.ply</span><span id="viewer-status">INTERACTIVE PREVIEW</span></div>
+            </div>
+          </div>
+          <div class="artifact-note"><span class="note-symbol">!</span><p><strong>Evidence boundary.</strong> The current sample viewer reuses earlier point-cloud / GLB artifacts. Dataset provenance, coordinate reference systems, independent reference truth and survey accuracy are not established by the presence of a 3D file alone. No measurement results are reported here.</p></div>
+          <div class="asset-gallery" id="asset-gallery">
+            <div class="gallery-head"><div><span class="eyebrow">VISUAL INDEX</span><h3>Method snapshots</h3></div><span>SELECT A PREVIEW TO LOAD IT ABOVE</span></div>
+            <div class="gallery-grid" id="gallery-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section output-section">
+        <div class="section-index">04 <span>/ EXPECTED PRODUCTS</span></div>
+        <div class="section-main">
+          <div class="section-heading"><p class="eyebrow">DESIRED OUTPUT</p><h2>Spatial products built<br>for review and reuse.</h2></div>
+          <p class="section-lead">The target deliverables are defined below. Availability depends on input quality, flight geometry, estimator integration and validation. A file format is not, by itself, proof of accuracy.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>OUTPUT</th><th>WHAT IT SHOULD CONTAIN</th><th>FORMAT / DELIVERY</th><th>STATUS</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Dense 3D scene</strong></td><td>Observed terrain, structures and visible scene elements; uncovered surfaces explicitly marked.</td><td>PLY / LAS / LAZ / glTF</td><td><span class="tag planned">Target output</span></td></tr>
+                <tr><td><strong>Surface model</strong></td><td>DSM derived from validated surface points; DTM only when ground classification is supported and checked.</td><td>GeoTIFF</td><td><span class="tag planned">Planned integration</span></td></tr>
+                <tr><td><strong>Visible structures</strong></td><td>Observed rooftops, facades, roads and infrastructure with coverage limitations.</td><td>Point cloud / textured mesh</td><td><span class="tag conditional">Geometry-dependent</span></td></tr>
+                <tr><td><strong>Spatial reference</strong></td><td>Declared horizontal CRS, vertical datum/height convention, units and transformation provenance.</td><td>Metadata + CRS-aware assets</td><td><span class="tag planned">To be integrated</span></td></tr>
+                <tr><td><strong>Quality report</strong></td><td>Input manifest, estimator revision, run metadata, reference quality, metrics and failure flags.</td><td>JSON + human-readable report</td><td><span class="tag partial">Utilities exist</span></td></tr>
+                <tr><td><strong>Inspection package</strong></td><td>Browser preview, static views and downloadable sample assets with source and license notes.</td><td>glTF / PLY + PNG</td><td><span class="tag partial">Viewer exists</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section evaluation-section" id="evaluation">
+        <div class="section-index">05 <span>/ EVALUATION</span></div>
+        <div class="section-main">
+          <div class="section-heading split-heading"><div><p class="eyebrow">MEASURE WHAT MATTERS</p><h2>Visual quality is not<br>spatial accuracy.</h2></div><p class="heading-aside">Results will be published only when the relevant inputs, reference truth and evaluation method are available. No numeric accuracy threshold is asserted at this stage.</p></div>
+          <div class="metric-principle"><div class="metric-number">A</div><div><strong>Absolute georeferencing accuracy</strong><p>Does the model land in the right place and height in the declared coordinate reference system?</p></div><span>NO ALIGNMENT THAT HIDES BIAS</span></div>
+          <div class="metric-principle"><div class="metric-number">B</div><div><strong>Relative shape quality</strong><p>Does the reconstructed surface match the reference shape after a clearly documented alignment?</p></div><span>REPORT SEPARATELY</span></div>
+          <div class="table-wrap evaluation-table">
+            <table>
+              <thead><tr><th>CRITERION</th><th>METRIC / UNIT</th><th>VALIDATION METHOD</th><th>REPORTING RULE</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Horizontal position</strong></td><td>XY RMSE / MAE (m)</td><td>Independent checkpoints or reference trajectory in a declared projected CRS.</td><td>Native coordinates first; state alignment and checkpoint distribution.</td></tr>
+                <tr><td><strong>Vertical accuracy</strong></td><td>Bias, MAE, RMSE, NMAD (m)</td><td>Compare predicted and reference DSM/DTM on a common grid with compatible vertical datums.</td><td>State height convention, vertical datum, mask and surface type.</td></tr>
+                <tr><td><strong>Shape agreement</strong></td><td>Point-to-surface distance (m); percentile error</td><td>Cloud-to-cloud / cloud-to-mesh comparison with explicit registration freedom.</td><td>Keep shape-only alignment scores separate from absolute accuracy.</td></tr>
+                <tr><td><strong>Completeness & coverage</strong></td><td>Covered area (%) / point completeness (%)</td><td>Compare observed surfaces against reference visibility masks and sampled reference points.</td><td>Separate unseen/occluded regions from reconstruction failures.</td></tr>
+                <tr><td><strong>Surface quality</strong></td><td>Precision / recall / F-score at stated tolerance</td><td>Reference point cloud or mesh; report tolerance and sampling density.</td><td>Declare tolerance before evaluation; avoid unsupported generic thresholds.</td></tr>
+                <tr><td><strong>Trajectory consistency</strong></td><td>ATE / RPE (m, degrees)</td><td>Compare estimated poses to independent RTK/INS trajectory truth.</td><td>Report alignment mode; do not use pixel count as independent samples.</td></tr>
+                <tr><td><strong>Operational performance</strong></td><td>Elapsed time (s), FPS, peak memory (GB)</td><td>Repeat on declared input, machine, GPU, settings and software revision.</td><td>Report measured post-flight runtime before claiming near-real-time.</td></tr>
+                <tr><td><strong>Reproducibility</strong></td><td>Run completeness / export validity</td><td>Re-run pinned inputs/configuration; validate output metadata and format readers.</td><td>Every published result links to run ID, commit, config and reference.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="evaluation-foot"><span class="tag planned">No validated single-pass field metrics published here</span><p>Current observability utilities include DSM raster comparison metrics and error-field fitting, but a complete estimator-to-DSM pipeline and real-data experiment are not yet established in the linked research scaffold.</p></div>
+        </div>
+      </section>
+
+      <section class="section applications-section" id="applications">
+        <div class="section-index">06 <span>/ OPERATIONAL CONTEXT</span></div>
+        <div class="section-main">
+          <div class="section-heading split-heading"><div><p class="eyebrow">WHERE SPATIAL CONTEXT HELPS</p><h2>From scene capture<br>to informed review.</h2></div><p class="heading-aside">These are potential application pathways—not deployments of this prototype. Each depends on permissions, suitable viewpoints, reference validation and an operator-led workflow.</p></div>
+          <div class="application-list">
+            <article class="application-card featured">
+              <div class="application-image flood-image"><div class="image-stamp">SCENARIO / 01</div><div class="image-label">DISASTER RESPONSE</div><svg viewBox="0 0 500 250" aria-hidden="true"><path d="M0 160 70 140 120 155 190 112 260 148 335 105 410 133 500 90V250H0Z" fill="#647c69" opacity=".48"/><path d="M0 190Q60 170 120 188T250 185T380 170T500 145V250H0Z" fill="#78969a" opacity=".7"/><path d="M0 204Q80 184 150 200T300 197T500 171" fill="none" stroke="#c4d4c4" stroke-width="2"/><path d="M110 100h48v35h-48zM122 82h24v18h-24zM310 75h52v35h-52zM326 57h20v18h-20z" fill="#cfbea0" opacity=".85"/></svg></div>
+              <div class="application-copy"><div class="app-meta"><span>DIRECTLY RELEVANT TO TERRAIN MAPPING</span><span class="tag conditional">Conditional fit</span></div><h3>Flood & landslide assessment</h3><p>Build a current surface view of accessible terrain and visible infrastructure to support post-event review, access planning and change documentation.</p><div class="app-bottom"><span>NEEDS: safe airspace · suitable oblique/nadir views · reference data for measurements</span><a href="https://www.ndma.gov.in/" target="_blank" rel="noopener">NDMA ↗</a></div></div>
+            </article>
+            <article class="application-card">
+              <div class="application-image bridge-image"><div class="image-stamp">SCENARIO / 02</div><div class="image-label">INFRASTRUCTURE</div><svg viewBox="0 0 500 250" aria-hidden="true"><path d="M0 190 90 160 170 184 240 130 320 166 405 120 500 148V250H0Z" fill="#73836e" opacity=".45"/><path d="M0 205h500v45H0z" fill="#778f91" opacity=".6"/><path d="M55 145 445 145 418 163 82 163Z" fill="#bdad8f"/><path d="M80 163v55M420 163v55M190 145v-37M310 145v-37M190 108h120" stroke="#d4c6a8" stroke-width="7" fill="none"/></svg></div>
+              <div class="application-copy"><div class="app-meta"><span>VISIBLE ASSET INSPECTION</span><span class="tag conditional">Conditional fit</span></div><h3>Roads, bridges & public assets</h3><p>Inspect visible surfaces and surrounding access geometry. A single pass may not capture undersides, hidden joints or all vertical faces.</p><div class="app-bottom"><span>NEEDS: oblique views · asset-specific tolerances · independent checks</span><a href="https://www.nist.gov/ctl/pscr" target="_blank" rel="noopener">NIST PSCR ↗</a></div></div>
+            </article>
+            <article class="application-card">
+              <div class="application-image terrain-image"><div class="image-stamp">SCENARIO / 03</div><div class="image-label">REMOTE TERRAIN</div><svg viewBox="0 0 500 250" aria-hidden="true"><path d="M0 205 75 125 130 158 218 56 290 145 372 72 500 183V250H0Z" fill="#738a70" opacity=".65"/><path d="m0 205 75-80 55 33 88-102 72 89 82-73 128 111" stroke="#bdc5a3" fill="none" stroke-width="2"/><path d="M0 220Q100 190 190 209T370 198T500 215" fill="none" stroke="#d1c49e" stroke-width="2"/></svg></div>
+              <div class="application-copy"><div class="app-meta"><span>REMOTE AREA SURFACE CONTEXT</span><span class="tag conditional">Conditional fit</span></div><h3>Remote & difficult terrain</h3><p>Summarise visible terrain, slope and surface coverage for planning and documentation. Dense canopy and steep relief can conceal ground.</p><div class="app-bottom"><span>NEEDS: robust positioning · oblique coverage · vegetation-aware interpretation</span><a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">USGS 3DEP ↗</a></div></div>
+            </article>
+          </div>
+          <p class="applications-disclaimer">Illustrative application narratives only. Visual artwork on these cards is original schematic illustration, not operational footage or evidence generated by this system.</p>
+        </div>
+      </section>
+
+      <section class="section deployment-section">
+        <div class="section-index">07 <span>/ DEPLOYMENT PATH</span></div>
+        <div class="section-main">
+          <div class="section-heading"><p class="eyebrow">DESIGNED TO MATURE BEYOND A PAPER</p><h2>A practical path to a field pilot.</h2></div>
+          <div class="deployment-grid">
+            <article><span class="phase">PHASE 01 / NOW</span><h3>Reproducible vertical slice</h3><p>Choose one suitable public or unclassified sequence. Record inputs, run the estimator, validate coordinates, generate an output artifact and publish a traceable evaluation report.</p><ul><li>One documented end-to-end run</li><li>Viewer connected to real output</li><li>Known limitations and failure log</li></ul></article>
+            <article><span class="phase">PHASE 02 / NEXT</span><h3>Controlled field evaluation</h3><p>Run on independent outdoor sites with known reference data. Measure absolute position, surface error, visible coverage and processing cost.</p><ul><li>Independent survey/checkpoints</li><li>Repeatable flight and sensor manifest</li><li>Operator review workflow</li></ul></article>
+            <article><span class="phase">PHASE 03 / LATER</span><h3>Operational packaging</h3><p>Package a post-flight workflow for offline/on-premise use. Add access control, audit records, export validation and tested hardware profiles.</p><ul><li>Installable, versioned release</li><li>Offline data handling</li><li>GIS interoperability tests</li></ul></article>
+          </div>
+          <div class="deployment-callout"><div><span class="mini-label">INITIAL PRODUCT POSITION</span><strong>Post-flight scene reconstruction and quality review.</strong><p>Near-real-time or onboard operation remains a performance objective until a complete pipeline is benchmarked on declared hardware.</p></div><div class="callout-icon">↗</div></div>
+        </div>
+      </section>
+
+      <section class="section limits-section">
+        <div class="section-index">08 <span>/ ENGINEERING HONESTY</span></div>
+        <div class="section-main">
+          <div class="section-heading split-heading"><div><p class="eyebrow">LIMITS ARE PART OF THE OUTPUT</p><h2>Know what the model<br>cannot tell you.</h2></div><p class="heading-aside">A useful mapping tool must communicate uncertainty and missing observations—not only show a convincing render.</p></div>
+          <div class="limits-grid">
+            <div><span>01</span><h3>Unseen geometry</h3><p>Surfaces outside the camera views cannot be measured from the video. Mark them as unobserved.</p></div>
+            <div><span>02</span><h3>Single-pass geometry</h3><p>Low parallax or a nadir-only trajectory can underconstrain vertical structures and depth.</p></div>
+            <div><span>03</span><h3>Geodetic reference</h3><p>GPS alone does not guarantee survey accuracy. State CRS, height datum, antenna/camera offsets and timing.</p></div>
+            <div><span>04</span><h3>Dynamic environments</h3><p>People, vehicles, vegetation movement, shadows and water can create transient or inconsistent geometry.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section research-section" id="roadmap">
+        <div class="section-index">09 <span>/ RESEARCH & REPRODUCIBILITY</span></div>
+        <div class="section-main">
+          <div class="section-heading"><p class="eyebrow">TWO COMPLEMENTARY WORKSTREAMS</p><h2>Reconstruction meets observability.</h2></div>
+          <div class="repo-grid">
+            <a class="repo-card" href="https://github.com/sinxcosx07/3D-reconstruction" target="_blank" rel="noopener"><span class="repo-overline">RECONSTRUCTION WORKSTREAM</span><h3>3D-reconstruction <span>↗</span></h3><p>Comparative 3D reconstruction experiments with feature-based and feed-forward methods, including retained point-cloud and scene artifacts.</p><span class="repo-foot">PRIVATE REPOSITORY · ACCESS MAY BE REQUIRED</span></a>
+            <a class="repo-card" href="https://github.com/sinxcosx07/single-pass-obs" target="_blank" rel="noopener"><span class="repo-overline">OBSERVABILITY WORKSTREAM</span><h3>single-pass-obs <span>↗</span></h3><p>Research scaffold for studying pass geometry, sensor observability, GNSS disturbance effects and DSM evaluation with traceable claims.</p><span class="repo-foot">PRIVATE REPOSITORY · ACCESS MAY BE REQUIRED</span></a>
+            <a class="repo-card" href="https://github.com/sinxcosx07/recon.bench-site" target="_blank" rel="noopener"><span class="repo-overline">THIS SHOWCASE</span><h3>recon.bench-site <span>↗</span></h3><p>Static GitHub Pages site for project context, inspectable sample artifacts, evaluation criteria and maturity reporting.</p><span class="repo-foot">PUBLIC WEBSITE SOURCE</span></a>
+          </div>
+          <div class="method-note"><p><strong>Research direction.</strong> The observability study identifies MASt3R-Fusion as its intended primary estimator. Its documented adapter and full dataset-to-DSM integration have not yet been demonstrated in this site. The earlier multi-method viewer is retained as reconstruction evidence, not presented as a validated substitute backend for that study.</p><a href="https://github.com/GREAT-WHU/MASt3R-Fusion" target="_blank" rel="noopener">MASt3R-Fusion upstream ↗</a></div>
+        </div>
+      </section>
+
+      <section class="closing">
+        <div class="closing-grid"></div>
+        <p class="eyebrow">A MORE USEFUL MAP BEGINS WITH HONEST EVIDENCE</p>
+        <h2>One pass is a constraint.<br><em>Observability is the question.</em></h2>
+        <p>Reconstruction, georeferencing and quality assessment should travel together—from the source video to the final spatial product.</p>
+        <a class="button button-primary" href="https://github.com/sinxcosx07" target="_blank" rel="noopener">Explore the engineering work <span>↗</span></a>
+      </section>
+    </main>
+    <footer class="footer">
+      <a class="brand footer-brand" href="#top"><span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3 32 11v14L18 33 4 25V11z"/><path d="m4 11 14 8 14-8M18 19v14M11 7l14 14M25 7 11 29"/></svg></span><span>RECON<span class="brand-light">/BENCH</span></span></a>
+      <p>Independent research and engineering prototype. No institutional endorsement is implied.</p>
+      <a href="#top">BACK TO TOP ↑</a>
+    </footer>
   </div>
-  <button id="theme-toggle" aria-label="Toggle dark mode">
-    <span class="theme-icon">◐</span>
-  </button>
-</nav>
 
-<header class="hero" id="top">
-  <canvas id="hero-canvas"></canvas>
-  <div class="hero-inner">
-    <span class="status-pill"><span class="pulse-dot"></span>Active research — in progress</span>
-    <h1>Multi-Method 3D Reconstruction Benchmark</h1>
-    <p class="hero-sub">
-      Comparing classical and feed-forward reconstruction pipelines — SP+SG, LoFTR, DISK,
-      LightGlue, MASt3R and VGGT — across sparse and dense stages,
-      with point clouds registered and evaluated through hloc .
-    </p>
-    <div class="hero-meta">
-      <span>Research internship · IIT Roorkee</span>
-    </div>
-    <div class="hero-links">
-      <a href="https://github.com/sinxcosx07/recon.bench-site" class="btn btn-primary" target="_blank" rel="noopener">Code ↗</a>
-      <a href="#comparison" class="btn btn-ghost">View reconstructions</a>
-    </div>
-  </div>
-</header>
-
-<main>
-
-  <section id="abstract" class="section">
-    <span class="eyebrow">00 — abstract</span>
-    <h2>Abstract</h2>
-    <p class="section-lead">
-     This blog documents the implementation and evaluation of multiple 3D reconstruction pipelines, including feature-based SfM methods, dense reconstruction techniques, and transformer-based feed-forward models.
-     Rather than benchmarking numerical metrics alone, the focus is on visually comparing the resulting sparse and dense point clouds while explaining the architecture and processing stages of each pipeline. 
-     The final section highlights the bottlenecks encountered during development and outlines future work as the research continues.
-    </p>
-  </section>
-
-  <section id="method" class="section">
-    <span class="eyebrow">01 — method</span>
-    <h2>Method &amp; pipeline</h2>
-    <p class="section-lead">
-      Every method in this study is evaluated along the same pipeline, from raw capture to a
-      registered point cloud.
-    </p>
-     <figure class="pipeline-figure">
-      <picture>
-        <source srcset="assets/pipeline/pipeline-diagram.webp" type="image/webp">
-        <img src="assets/pipeline/pipeline-diagram.jpg"
-             alt="Four-stage 3D reconstruction pipeline: image/video input, sparse reconstruction (SfM) with feature detection, matching, pose and bundle adjustment; dense reconstruction with PatchMatch stereo, depth maps and surface reconstruction; and evaluation/visualization producing meshes and final deliverables."
-             loading="lazy">
-      </picture>
-      <figcaption>Video/images → sparse reconstruction (SfM) → dense reconstruction → evaluation &amp; visualization</figcaption>
-    </figure>
-  
-
-    <div class="methods-groups">
-      <div class="methods-group">
-        <h4>Classical / correspondence-based</h4>
-        <ul class="methods-list">
-          <li>Aliked</li>
-          <li>SuperPoint + SuperGlue</li>
-          <li>DISK</li>
-          <li>LoFTR</li>
-          <li>LightGlue</li>
-          <li>GLOMAP</li>
-        </ul>
-      </div>
-      <div class="methods-group">
-        <h4>Feed-forward / transformer-based</h4>
-        <ul class="methods-list">
-          <li>MASt3R</li>
-          <li>VGGT</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="comparison" class="section">
-    <span class="eyebrow">02 — comparison</span>
-    <h2>Comparison &amp; visualization</h2>
-    <p class="section-lead">
-      Each cell below is one method's reconstruction of one dataset. Click any thumbnail —
-      or a method card below the viewer — to load that point cloud into the interactive
-      viewer for a closer look.
-    </p>
-
-    <div class="grid-scroll">
-      <div id="comparison-grid" class="comparison-grid"></div>
-    </div>
-
-    <div class="viewer-block">
-      <div class="viewer-header">
-        <div id="dataset-tabs" class="dataset-tabs"></div>
-      </div>
-      <div id="viewer-canvas-container" class="viewer-canvas-container">
-        <div id="viewer-overlay" class="viewer-overlay">Loading point cloud…</div>
-      </div>
-      <div id="method-cards" class="method-cards"></div>
-    </div>
-  </section>
-
-  <section id="status" class="section">
-    <span class="eyebrow">03 — status</span>
-    <h2>Status &amp; bottlenecks</h2>
-    <p class="section-lead">
-      This project is actively being worked on. Logged here in the order they came up —
-      edit freely as your work progresses.
-    </p>
-    <ul class="status-log">
-      <li class="status-item status-done">
-        <span class="status-dot"></span>
-        <span class="status-tag">done</span>
-        <span class="status-text">Sparse and dense reconstruction pipelines integrated — COLMAP, VGGT, hloc</span>
-      </li>
-      <li class="status-item status-blocked">
-        <span class="status-dot"></span>
-        <span class="status-tag">blocked</span>
-        <span class="status-text">VGGT and Mast3r and other large reconstruction based models consume huge gpu space and run into OOM erros frequently.
-          Dense reconstruction is required time and again for the classical COLMAP / correspondence based algorithms.This consumes huge gpu space and time.</span>
-      </li>
-      <li class="status-item status-progress">
-        <span class="status-dot"></span>
-        <span class="status-tag">in progress</span>
-        <span class="status-text"><p>Currently working on a new pipeline that does end-to-end 3D Gaussian reconstruction from a video / images.</p>
-                  The best and compatiable pipeline identified for the same is : Video/images --> Mast3r --> Dense Reconstruction --> 3D Gaussians
-        </span>
-      </li>
-      <li class="status-item status-planned">
-        <span class="status-dot"></span>
-        <span class="status-tag">planned</span>
-        <span class="status-text">Mesh fusion and cleanup pass on registered point clouds</span>
-      </li>
-    </ul>
-  </section>
-
-  <section id="future" class="section">
-    <span class="eyebrow">04 — future work</span>
-    <h2>Future work and Scope</h2>
-    <div class="future-cards">
-      <div class="future-card">
-        <h3>Digital twin reconstruction</h3>
-        <p>Extending the pipeline toward full digital-twin-grade reconstructions of real
-        environments — combining the strongest sparse and dense stages found in this
-        comparison.</p>
-      </div>
-      <div class="future-card">
-        <h3>Future Directions</h3>
-        <p>Such models have broad applications in robotic navigation and autonomous systems, industrial inspection and structural analysis,and AR/VR-based visualization and simulation.</p>
-      </div>
-    </div>
-  </section>
-  <section id="acknowledgements" class="section">
-  <span class="eyebrow">05 — acknowledgements</span>
-  <h2>Acknowledgements</h2>
-  <p class="section-lead">
-    This work was carried out as part of a research internship at IIT Roorkee, 
-    building on several open-source reconstruction pipelines and under the guidance of Hrishikesh Sir and Aarti Ma'am.
-  </p>
-    <div class="methods-group">
-      <h4>Methods &amp; tools</h4>
-      <ul class="methods-list">
-        <li><a href="https://github.com/magicleap/SuperGluePretrainedNetwork" target="_blank" rel="noopener">SuperPoint + SuperGlue</a></li>
-        <li><a href="https://github.com/cvlab-epfl/disk" target="_blank" rel="noopener">DISK</a></li>
-        <li><a href="https://github.com/zju3dv/LoFTR" target="_blank" rel="noopener">LoFTR</a></li>
-        <li><a href="https://github.com/cvg/LightGlue" target="_blank" rel="noopener">LightGlue</a></li>
-        <li><a href="https://github.com/colmap/glomap" target="_blank" rel="noopener">GLOMAP</a></li>
-        <li><a href="https://github.com/naver/mast3r" target="_blank" rel="noopener">MASt3R</a></li>
-        <li><a href="https://github.com/facebookresearch/vggt" target="_blank" rel="noopener">VGGT</a></li>
-        <li><a href="https://github.com/cvg/Hierarchical-Localization" target="_blank" rel="noopener">hloc</a></li>
-        <li><a href="https://github.com/colmap/colmap" target="_blank" rel="noopener">COLMAP</a></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-</main>
-
-<footer class="site-footer">
-  <p>Research internship, IIT Roorkee · <a href="https://github.com/sinxcosx07/" target="_blank" rel="noopener">GitHub</a></p>
-  <p class="footer-note">Last updated — 26-July-2026.</p>
-</footer>
-
-<script src="js/hero-canvas.js"></script>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-  }
-}
-</script>
-<script type="module" src="js/viewer.js"></script>
-<script type="module" src="js/main.js"></script>
+  <script type="importmap">
+    {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+  </script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
