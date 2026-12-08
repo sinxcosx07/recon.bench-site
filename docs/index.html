@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="VIRRS: single-pass UAV video reconstruction with GNSS/IMU priors and observability-aware 3D and DSM evaluation for defence-relevant terrain mapping.">
-<meta property="og:title" content="VIRRS: Single-Pass UAV Mapping">
+<meta name="description" content="Single-pass UAV video reconstruction with sensor context and observability-aware 3D and DSM evaluation.">
+<meta property="og:title" content="Single-Pass UAV Mapping">
 <meta property="og:description" content="One UAV pass to an inspectable 3D scene, a DSM and a quantified accuracy statement.">
-<title>VIRRS: Single-Pass UAV Mapping with Observability-Aware Evaluation</title>
+<title>Single-Pass UAV Mapping with Observability-Aware Evaluation</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,7 @@
 <main>
 
 <header class="hero" id="top">
-  <h1>VIRRS: Single-Pass UAV Mapping with Observability-Aware Spatial Evaluation</h1>
+  <h1>Single-Pass UAV Mapping with Observability-Aware Spatial Evaluation</h1>
   <p class="byline">Independent research prototype · post-flight, offline-first</p>
   <p class="affil">Video + GNSS/IMU → 3D scene → DSM → accuracy statement</p>
   <nav class="links" aria-label="Project links">
@@ -27,8 +27,8 @@
     <a href="https://github.com/GREAT-WHU/MASt3R-Fusion" target="_blank" rel="noopener">MASt3R-Fusion</a>
     <a href="#inspect">3D Viewer</a>
   </nav>
-  <p class="lead"><strong>VIRRS</strong> reconstructs <strong>terrain and structures from one continuous UAV pass</strong> and states <strong>how far each output can be trusted</strong>: coverage, uncertainty and reference error, with absolute position and surface shape reported separately.</p>
-  <p class="note"><strong>Status.</strong> Research prototype. Input and DSM panels are schematic; the 3D viewer uses samples from earlier reconstruction experiments, not georeferenced VIRRS field output. No DRDO / NTRO affiliation or endorsement is implied.</p>
+  <p class="lead">The system reconstructs <strong>terrain and structures from one continuous UAV pass</strong> and states <strong>how far each output can be trusted</strong>: coverage, uncertainty and reference error, with absolute position and surface shape reported separately.</p>
+  <p class="note"><strong>Status.</strong> Research prototype. Input and DSM panels are schematic; the 3D viewer uses samples from earlier reconstruction experiments, not georeferenced field output. No DRDO / NTRO affiliation or endorsement is implied.</p>
 </header>
 
 <section id="problem">
@@ -57,28 +57,22 @@
 
 <section id="outputs">
   <h2>Input → 3D → DSM</h2>
-  <p class="sub">One mission, three views. Video and DSM are schematic until a traceable single-pass run is published; the 3D panel is a retained benchmark sample.</p>
-  <div class="row">
-    <figure class="fig">
-      <h3>Input Video</h3>
-      <div class="frame"><span class="tag">SCHEMATIC</span>
-        <svg viewBox="0 0 520 230" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Schematic UAV camera frame showing terrain and a dashed flight path"><rect width="520" height="230" fill="#26382e"/><path d="M0 145 70 112 123 130 202 72 268 128 352 89 430 124 520 65V230H0Z" fill="#5f7561"/><path d="M0 177 88 145 154 159 241 125 319 155 405 121 520 147V230H0Z" fill="#34503f"/><path d="M45 200C130 165 208 162 276 128S397 94 474 55" fill="none" stroke="#e2bd78" stroke-width="2" stroke-dasharray="5 7"/><circle cx="45" cy="200" r="4" fill="#e2bd78"/><circle cx="474" cy="55" r="4" fill="#e2bd78"/><text x="16" y="24" fill="#dce4d3" font-family="monospace" font-size="11">FRAME 0001 · PASS TRACK</text></svg>
-      </div>
-      <figcaption>Continuous RGB sequence with timestamps, intrinsics and time-aligned GNSS/IMU. PPK correction is external preprocessing.</figcaption>
+  <p class="sub">A consistent three-view summary of the same mission. Media areas are reserved for project assets.</p>
+  <div class="row output-grid">
+    <figure class="fig output-card">
+      <div class="output-heading"><h3>Input Video</h3><span class="tag">PLACEHOLDER</span></div>
+      <div class="frame media-placeholder" role="img" aria-label="Reserved area for input UAV video"><div class="placeholder-mark"><span class="play-icon" aria-hidden="true"></span><span>Video preview</span></div><span class="placeholder-meta">MP4 · SOURCE SEQUENCE</span></div>
+      <figcaption>Original UAV footage and the corresponding mission segment.</figcaption>
     </figure>
-    <figure class="fig">
-      <h3>3D Output</h3>
-      <div class="frame"><span class="tag">SAMPLE ASSET</span>
-        <img src="assets/images/grid/video/mast3r.png" alt="Retained MASt3R reconstruction preview from an earlier benchmark" loading="lazy">
-      </div>
-      <figcaption>Dense point cloud or mesh of observed geometry (PLY / LAS / LAZ / GLB). Not georeferenced.</figcaption>
+    <figure class="fig output-card">
+      <div class="output-heading"><h3>3D Reconstruction</h3><span class="tag">PLACEHOLDER</span></div>
+      <div class="frame media-placeholder model-placeholder" role="img" aria-label="Reserved area for reconstructed 3D point cloud or model"><div class="placeholder-mark"><span class="wire-cube" aria-hidden="true"></span><span>3D model preview</span></div><span class="placeholder-meta">PLY · GLB · POINT CLOUD</span></div>
+      <figcaption>Reconstructed scene geometry for spatial inspection.</figcaption>
     </figure>
-    <figure class="fig">
-      <h3>DSM</h3>
-      <div class="frame"><span class="tag">SCHEMATIC</span>
-        <svg viewBox="0 0 520 230" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Schematic elevation surface with contour lines"><rect width="520" height="230" fill="#16231c"/><path d="M0 158 88 116 163 135 238 69 307 112 386 55 520 101V230H0Z" fill="#7d8f6a" opacity=".6"/><g fill="none" stroke="#d6c99d" stroke-opacity=".6" stroke-width="1.2"><path d="M-20 171Q56 131 118 150T245 102T365 82T540 124"/><path d="M-20 190Q60 150 126 169T253 121T371 101T540 143"/><path d="M-20 209Q65 169 135 188T261 140T379 120T540 162"/><path d="M28 230Q90 181 156 198T285 153T403 132T520 180"/></g><text x="16" y="24" fill="#dce4d3" font-family="monospace" font-size="11">ELEVATION · CONTOURS</text></svg>
-      </div>
-      <figcaption>Rasterised surface from validated points; voids kept as voids. GeoTIFF with CRS and height datum. A DTM needs separate ground classification.</figcaption>
+    <figure class="fig output-card">
+      <div class="output-heading"><h3>Digital Surface Model</h3><span class="tag">PLACEHOLDER</span></div>
+      <div class="frame media-placeholder dsm-placeholder" role="img" aria-label="Reserved area for digital surface model"><div class="placeholder-mark"><span class="contour-mark" aria-hidden="true"></span><span>DSM preview</span></div><span class="placeholder-meta">GEOTIFF · ELEVATION</span></div>
+      <figcaption>Elevation surface with spatial reference and valid-data coverage.</figcaption>
     </figure>
   </div>
 </section>
@@ -155,7 +149,7 @@
 
 </main>
 <footer>
-  <p>VIRRS · Independent engineering prototype · Public demonstration material only.</p>
+  <p>Independent engineering prototype · Public demonstration material only.</p>
   <p><a href="https://github.com/sinxcosx07/3D-reconstruction" target="_blank" rel="noopener">Reconstruction</a> · <a href="https://github.com/sinxcosx07/single-pass-obs" target="_blank" rel="noopener">Observability</a> · <a href="#top">Top ↑</a></p>
 </footer>
 
