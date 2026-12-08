@@ -1,88 +1,143 @@
 import { initViewer, loadCloud, resetCamera } from './viewer.js';
 
 const DATASETS = [
-  {slug:'video',name:'Video sequence',note:'Prior reconstruction experiment'},
-  {slug:'MipNerf',name:'Mip-NeRF scene',note:'Method comparison artifact'},
-  {slug:'Temples',name:'Temple scene',note:'Method comparison artifact'}
+  {slug:'video',name:'Video sequence'},
+  {slug:'MipNerf',name:'Mip-NeRF scene'},
+  {slug:'Temples',name:'Temple scene'}
 ];
 const METHODS = [
-  {slug:'sp_sg',name:'SuperPoint + SuperGlue',short:'SP + SG',kind:'PLY'},
-  {slug:'disk',name:'DISK',short:'DISK',kind:'PLY'},
-  {slug:'loftr',name:'LoFTR',short:'LoFTR',kind:'PLY'},
-  {slug:'aliked',name:'ALIKED',short:'ALIKED',kind:'PLY'},
-  {slug:'mast3r',name:'MASt3R',short:'MASt3R',kind:'PLY'},
-  {slug:'vggt',name:'VGGT',short:'VGGT',kind:'GLB'}
+  {slug:'sp_sg',name:'SuperPoint + SuperGlue',kind:'PLY'},
+  {slug:'disk',name:'DISK',kind:'PLY'},
+  {slug:'loftr',name:'LoFTR',kind:'PLY'},
+  {slug:'aliked',name:'ALIKED',kind:'PLY'},
+  {slug:'mast3r',name:'MASt3R',kind:'PLY'},
+  {slug:'vggt',name:'VGGT',kind:'GLB'}
 ];
-const state={dataset:'video',method:'mast3r'};
-let viewerReady=false;
+const state = {dataset:'video',method:'mast3r'};
+let viewerReady = false;
 
-const imagePath=(dataset,method)=>`assets/images/grid/${dataset}/${method}.png`;
-const cloudPath=(dataset,method)=>`assets/pointclouds/${dataset}/${method}.${METHODS.find(x=>x.slug===method)?.kind==='GLB'?'glb':'ply'}`;
+const cloudPath = (dataset, method) => {
+  const selected = METHODS.find(item => item.slug === method);
+  const extension = selected?.kind === 'GLB' ? 'glb' : 'ply';
+  return \`assets/pointclouds/\${dataset}/\${method}.\${extension}\`;
+};
 
-function renderMethodList(){
-  const host=document.getElementById('method-list');
-  host.innerHTML=METHODS.map(m=>`<button class="method-option ${m.slug===state.method?'active':''}" data-method="${m.slug}" type="button"><span>${m.name}</span><small>${m.kind}</small></button>`).join('');
-  host.querySelectorAll('[data-method]').forEach(btn=>btn.addEventListener('click',()=>selectMethod(btn.dataset.method)));
+function renderMethodList() {
+  const host = document.getElementById('method-list');
+  if (!host) return;
+  host.innerHTML = METHODS.map(method => \`
+    <button class="method-option \${method.slug === state.method ? 'active' : ''}"
+            data-method="\${method.slug}" type="button">
+      <span>\${method.name}</span><small>\${method.kind}</small>
+    </button>\`).join('');
+  host.querySelectorAll('[data-method]').forEach(button => {
+    button.addEventListener('click', () => selectMethod(button.dataset.method));
+  });
 }
-function renderGallery(){
-  const host=document.getElementById('gallery-grid');
-  host.innerHTML=METHODS.map(m=>`<button class="gallery-item ${m.slug===state.method?'active':''}" data-method="${m.slug}" type="button"><span class="gallery-thumb"><img src="${imagePath(state.dataset,m.slug)}" alt="" loading="lazy" onerror="this.style.display='none'"><span class="gallery-fallback">◈</span></span><strong>${m.short}</strong><small>${m.kind} / ${state.dataset}</small></button>`).join('');
-  host.querySelectorAll('[data-method]').forEach(btn=>btn.addEventListener('click',()=>selectMethod(btn.dataset.method)));
+
+function setDatasetButtons() {
+  document.querySelectorAll('.dataset-button').forEach(button => {
+    button.classList.toggle('active', button.dataset.dataset === state.dataset);
+  });
 }
-function setDatasetButtons(){
-  document.querySelectorAll('.dataset-button').forEach(btn=>btn.classList.toggle('active',btn.dataset.dataset===state.dataset));
+
+function setMethodButtons() {
+  document.querySelectorAll('.method-option').forEach(button => {
+    button.classList.toggle('active', button.dataset.method === state.method);
+  });
 }
-function setMethodButtons(){
-  document.querySelectorAll('.method-option').forEach(btn=>btn.classList.toggle('active',btn.dataset.method===state.method));
-  document.querySelectorAll('.gallery-item').forEach(btn=>btn.classList.toggle('active',btn.dataset.method===state.method));
-}
-async function refresh(){
-  const overlay=document.getElementById('viewer-overlay');
-  const status=document.getElementById('viewer-status');
-  const title=document.getElementById('viewer-title');
-  const file=document.getElementById('viewer-file');
-  const fallback=document.getElementById('viewer-fallback');
-  const path=cloudPath(state.dataset,state.method);
-  title.textContent=`${state.dataset.toUpperCase()} / ${METHODS.find(m=>m.slug===state.method).short}`;
-  file.textContent=`ASSET: ${path}`;
-  if(!viewerReady){overlay.textContent='Interactive viewer is unavailable';return;}
-  overlay.textContent='Loading reconstruction asset…';
-  overlay.style.display='flex';
+
+async function refresh() {
+  const overlay = document.getElementById('viewer-overlay');
+  const status = document.getElementById('viewer-status');
+  const title = document.getElementById('viewer-title');
+  const file = document.getElementById('viewer-file');
+  const fallback = document.getElementById('viewer-fallback');
+  if (!overlay || !status || !title || !file || !fallback) return;
+
+  const selectedMethod = METHODS.find(method => method.slug === state.method);
+  const path = cloudPath(state.dataset, state.method);
+  title.textContent = \`\${state.dataset.toUpperCase()} / \${selectedMethod?.name ?? state.method}\`;
+  file.textContent = \`SAMPLE: \${path}\`;
+
+  if (!viewerReady) {
+    overlay.textContent = 'Interactive viewer unavailable — static page remains usable';
+    status.textContent = 'VIEWER UNAVAILABLE';
+    fallback.classList.add('visible');
+    return;
+  }
+
+  overlay.textContent = 'Loading sample geometry…';
+  overlay.style.display = 'flex';
   fallback.classList.remove('visible');
-  try{
+
+  try {
     await loadCloud(path);
-    overlay.textContent='';
-    overlay.style.display='none';
-    status.textContent='INTERACTIVE SAMPLE ASSET';
-  }catch(error){
-    overlay.textContent='3D asset could not be loaded';
-    status.textContent='STATIC PREVIEW';
+    overlay.textContent = '';
+    overlay.style.display = 'none';
+    status.textContent = 'SAMPLE ASSET / NOT GEOREFERENCED';
+  } catch {
+    overlay.textContent = 'Sample asset unavailable';
+    status.textContent = 'STATIC FALLBACK';
     fallback.classList.add('visible');
   }
 }
-function selectDataset(slug){
-  if(!DATASETS.some(x=>x.slug===slug))return;
-  state.dataset=slug;setDatasetButtons();renderMethodList();renderGallery();refresh();
+
+function selectDataset(slug) {
+  if (!DATASETS.some(dataset => dataset.slug === slug)) return;
+  state.dataset = slug;
+  setDatasetButtons();
+  renderMethodList();
+  refresh();
 }
-function selectMethod(slug){
-  if(!METHODS.some(x=>x.slug===slug))return;
-  state.method=slug;setMethodButtons();renderGallery();refresh();
+
+function selectMethod(slug) {
+  if (!METHODS.some(method => method.slug === slug)) return;
+  state.method = slug;
+  setMethodButtons();
+  refresh();
 }
-function setupMenu(){
-  const btn=document.getElementById('menu-toggle');
-  const nav=document.querySelector('.nav-links');
-  btn.addEventListener('click',()=>{
-    const open=nav.classList.toggle('open');
-    btn.setAttribute('aria-expanded',String(open));
-    btn.setAttribute('aria-label',open?'Close navigation':'Open navigation');
+
+function setupMenu() {
+  const button = document.getElementById('menu-toggle');
+  const nav = document.querySelector('.nav-links');
+  if (!button || !nav) return;
+
+  button.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
   });
-  nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');btn.setAttribute('aria-expanded','false');}));
+
+  nav.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      nav.classList.remove('open');
+      button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', 'Open navigation');
+    });
+  });
 }
-document.addEventListener('DOMContentLoaded',()=>{
-  document.querySelectorAll('.dataset-button').forEach(btn=>btn.addEventListener('click',()=>selectDataset(btn.dataset.dataset)));
-  renderMethodList();renderGallery();setDatasetButtons();setupMenu();
-  const reset=document.getElementById('reset-view');
-  reset.addEventListener('click',()=>resetCamera());
-  try{initViewer('viewer-canvas-container');viewerReady=true;document.getElementById('viewer-fallback').classList.remove('visible');}catch(error){document.getElementById('viewer-fallback').classList.add('visible');}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.dataset-button').forEach(button => {
+    button.addEventListener('click', () => selectDataset(button.dataset.dataset));
+  });
+
+  renderMethodList();
+  setDatasetButtons();
+  setupMenu();
+
+  const reset = document.getElementById('reset-view');
+  reset?.addEventListener('click', () => resetCamera());
+
+  try {
+    initViewer('viewer-canvas-container');
+    viewerReady = true;
+    document.getElementById('viewer-fallback')?.classList.remove('visible');
+  } catch {
+    viewerReady = false;
+    document.getElementById('viewer-fallback')?.classList.add('visible');
+  }
+
   refresh();
 });
